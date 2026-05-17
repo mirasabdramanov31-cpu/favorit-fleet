@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Автопарк — ТОО СК Фаворит Инжиниринг</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d1117;--sf:#161b22;--s2:#1c2330;--s3:#21262d;--b:#30363d;--b2:#484f58;--t:#e6edf3;--t2:#8b949e;--t3:#484f58;--blue:#388bfd;--blue-bg:rgba(56,139,253,.12);--green:#3fb950;--green-bg:rgba(63,185,80,.12);--amber:#d29922;--amber-bg:rgba(210,153,34,.12);--red:#f85149;--red-bg:rgba(248,81,73,.12);--purple:#a371f7;--purple-bg:rgba(163,113,247,.12);--teal:#39c5cf;--teal-bg:rgba(57,197,207,.12);--r:6px;--rl:8px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--t);min-height:100vh;font-size:13px}
+.nav{display:flex;align-items:center;gap:10px;padding:0 18px;background:var(--sf);border-bottom:.5px solid var(--b);position:sticky;top:0;z-index:200;height:48px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;white-space:nowrap;margin-right:8px}
+.logo i{color:var(--green);font-size:15px}
+.logo small{font-size:10px;color:var(--t2);font-weight:400}
+.nav-tabs{display:flex;gap:0;flex:1}
+.ntab{padding:0 16px;height:48px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);cursor:pointer;border:none;background:none;font-family:inherit;border-bottom:2px solid transparent;transition:all .13s;white-space:nowrap}
+.ntab:hover{color:var(--t);background:var(--s2)}
+.ntab.active{color:var(--green);border-bottom-color:var(--green);background:var(--s2)}
+.ntab i{font-size:14px}
+.nav-r{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
+.sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;display:inline-block}
+.s-ok{background:var(--green);box-shadow:0 0 5px var(--green);animation:glow 2s infinite}
+.s-err{background:var(--red)}
+.s-load{background:var(--amber);animation:blink 1s infinite}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.spin{width:20px;height:20px;border:2px solid var(--b);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+#ov{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:10px}
+.ov-msg{font-size:12px;color:var(--t2);font-family:monospace}
+.pbar{display:flex;align-items:center;gap:4px;padding:7px 18px;background:var(--s2);border-bottom:.5px solid var(--b);flex-wrap:wrap}
+.pbar-lbl{font-size:10px;color:var(--t3);margin-right:3px}
+.pbtn{padding:3px 10px;border-radius:var(--r);font-size:11px;border:.5px solid var(--b2);background:var(--s3);color:var(--t2);cursor:pointer;font-family:inherit;transition:all .13s}
+.pbtn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pbtn:hover:not(.active){background:var(--s2);color:var(--t)}
+.dr{display:none;align-items:center;gap:4px}
+.dr.show{display:flex}
+.dr input{padding:3px 7px;font-size:11px;font-family:inherit;border-radius:var(--r);border:.5px solid var(--b2);background:var(--s3);color:var(--t)}
+.main{padding:14px 18px 48px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:12px}
+.mc{background:var(--sf);border:.5px solid var(--b);border-radius:var(--rl);padding:12px 13px;position:relative;overflow:hidden}
+.mc::before{content:"";position:absolute;top:0;left:0;right:0;height:2px}
+.mc-blue::before{background:var(--blue)}.mc-green::before{background:var(--green)}.mc-amber::before{background:var(--amber)}.mc-red::before{background:var(--red)}.mc-purple::before{background:var(--purple)}.mc-teal::before{background:var(--teal)}
+.mc .lb{font-size:10px;color:var(--t2);margin-bottom:4px;display:flex;align-items:center;gap:3px}
+.mc .vl{font-size:20px;font-weight:700;line-height:1;font-family:monospace}
+.mc .sb{font-size:10px;color:var(--t3);margin-top:3px}
+.mc-blue .vl{color:var(--blue)}.mc-green .vl{color:var(--green)}.mc-amber .vl{color:var(--amber)}.mc-red .vl{color:var(--red)}.mc-purple .vl{color:var(--purple)}.mc-teal .vl{color:var(--teal)}
+.prog{height:3px;background:var(--s3);border-radius:99px;overflow:hidden;margin-top:5px}
+.prog-f{height:100%;border-radius:99px}
+.card{background:var(--sf);border:.5px solid var(--b);border-radius:var(--rl);padding:13px 15px;margin-bottom:10px}
+.ct{font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.mb10{margin-bottom:10px}
+.ch{position:relative;width:100%;height:200px}
+.ch-lg{height:240px}
+.tw{overflow-x:auto;max-height:460px;overflow-y:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl thead{position:sticky;top:0;z-index:5;background:var(--sf)}
+.tbl th{font-size:10px;color:var(--t3);font-weight:600;text-align:left;padding:0 8px 8px;border-bottom:.5px solid var(--b);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.tbl td{padding:7px 8px;border-bottom:.5px solid var(--b);color:var(--t);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--s2)}
+.num{text-align:right;font-family:monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;padding:2px 6px;border-radius:99px;white-space:nowrap}
+.b-green{background:var(--green-bg);color:var(--green);border:.5px solid rgba(63,185,80,.3)}
+.b-blue{background:var(--blue-bg);color:var(--blue);border:.5px solid rgba(56,139,253,.3)}
+.b-amber{background:var(--amber-bg);color:var(--amber);border:.5px solid rgba(210,153,34,.3)}
+.b-red{background:var(--red-bg);color:var(--red);border:.5px solid rgba(248,81,73,.3)}
+.b-gray{background:var(--s3);color:var(--t2);border:.5px solid var(--b)}
+.b-teal{background:var(--teal-bg);color:var(--teal);border:.5px solid rgba(57,197,207,.3)}
+.btn{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:5px 11px;border-radius:var(--r);border:.5px solid var(--b2);background:var(--s2);color:var(--t2);cursor:pointer;font-family:inherit;transition:all .13s}
+.btn:hover{background:var(--s3);color:var(--t)}
+.btn-g{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.btn-b{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:.5px solid var(--b);font-size:12px}
+.srow:last-child{border-bottom:none}
+.slb{color:var(--t2)}.svl{font-weight:600;font-family:monospace}
+.filters{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap;align-items:center}
+.filters select,.filters input{padding:4px 7px;font-size:11px;font-family:inherit;border-radius:var(--r);border:.5px solid var(--b2);background:var(--s2);color:var(--t)}
+.filters input[type=text]{width:150px}
+.pg{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:11px;color:var(--t3)}
+.pg button{padding:3px 8px;font-size:11px;border-radius:var(--r);border:.5px solid var(--b2);background:var(--s2);color:var(--t2);cursor:pointer;font-family:inherit}
+.pg button:disabled{opacity:.35;cursor:default}
+.fl-bar{width:44px;height:3px;background:var(--s3);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:3px}
+.fl-fill{height:100%;border-radius:99px}
+.live{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--green)}
+.ldot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:glow 1.4s infinite}
+.hint{font-size:11px;color:var(--t2);margin-bottom:8px;padding:6px 9px;background:var(--s2);border-radius:var(--r)}
+.cat-row{display:grid;grid-template-columns:1fr 80px 80px 70px 36px 56px;gap:4px;align-items:center;padding:6px 0;border-bottom:.5px solid var(--b);font-size:11px}
+.cat-row:last-child{border-bottom:none}
+.cat-bar{height:3px;background:var(--s3);border-radius:99px;overflow:hidden}
+.cat-bar-f{height:100%;border-radius:99px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--sf);border-radius:var(--rl);padding:20px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;border:.5px solid var(--b2)}
+.modal h3{font-size:14px;font-weight:600;margin-bottom:13px;display:flex;align-items:center;gap:7px}
+.mx{float:right;background:none;border:none;cursor:pointer;font-size:18px;color:var(--t2);line-height:1;margin-top:-2px}
+.fgrp{margin-bottom:9px}
+.flb{font-size:11px;color:var(--t2);margin-bottom:3px;display:block}
+.fi{width:100%;padding:6px 8px;font-size:12px;font-family:inherit;border-radius:var(--r);border:.5px solid var(--b2);background:var(--s2);color:var(--t)}
+.fi:focus{outline:none;border-color:var(--blue)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pin-inp{width:130px;padding:10px;font-size:22px;letter-spacing:6px;border-radius:var(--r);border:.5px solid var(--b2);background:var(--s2);color:var(--t);text-align:center;font-family:monospace}
+.pin-inp:focus{outline:none;border-color:var(--blue)}
+.pin-err{color:var(--red);font-size:11px;margin-top:5px;display:none}
+@media(max-width:768px){.g2{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.nav-tabs{overflow-x:auto}.cat-row{grid-template-columns:1fr 65px 65px 55px 30px 44px}}
+</style>
+</head>
+<body>
+<div id="ov"><div class="spin"></div><div class="ov-msg" id="ov-msg">Подключение к Omnicomm...</div></div>
+
+<nav class="nav">
+  <div class="logo"><i class="ti ti-truck"></i><span>Автопарк<small> / ТОО СК Фаворит Инжиниринг</small></span></div>
+  <div class="nav-tabs">
+    <button class="ntab active" onclick="goPage('budget')"><i class="ti ti-coin"></i> Бюджет</button>
+    <button class="ntab" onclick="goPage('expenses')"><i class="ti ti-receipt"></i> Затраты</button>
+    <button class="ntab" onclick="goPage('gsm')"><i class="ti ti-gas-station"></i> ГСМ</button>
+    <button class="ntab" onclick="goPage('fleet')"><i class="ti ti-truck"></i> Парк ТС</button>
+  </div>
+  <div class="nav-r">
+    <span id="lupd" style="font-size:10px;color:var(--t3);font-family:monospace"></span>
+    <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t3)"><span class="sdot s-load" id="sdot"></span><span id="conn-txt">Подключение...</span></div>
+    <button class="btn btn-g" onclick="loadAll()"><i class="ti ti-refresh"></i> Обновить</button>
+  </div>
+</nav>
+
+<!-- BUDGET period bar (quarters) -->
+<div class="pbar" id="pbar-budget">
+  <span class="pbar-lbl">Период:</span>
+  <button class="pbtn active" id="pb-month"  onclick="setPeriod('month',this)">Месяц</button>
+  <button class="pbtn" id="pb-q1"     onclick="setPeriod('q1',this)">Q1 (Янв–Мар)</button>
+  <button class="pbtn" id="pb-q2"     onclick="setPeriod('q2',this)">Q2 (Апр–Июн)</button>
+  <button class="pbtn" id="pb-q3"     onclick="setPeriod('q3',this)">Q3 (Июл–Сен)</button>
+  <button class="pbtn" id="pb-q4"     onclick="setPeriod('q4',this)">Q4 (Окт–Дек)</button>
+  <button class="pbtn" id="pb-year"   onclick="setPeriod('year',this)">Год</button>
+  <button class="pbtn" id="pb-custom" onclick="setPeriod('custom',this)">Выбор ▾</button>
+  <div class="dr" id="pdr">
+    <select id="pdr-m-from" onchange="applyMonthRange()" style="padding:3px 7px;font-size:11px;font-family:inherit;border-radius:var(--r);border:.5px solid var(--b2);background:var(--s3);color:var(--t)">
+      <option value="0">Январь</option><option value="1">Февраль</option><option value="2">Март</option>
+      <option value="3">Апрель</option><option value="4">Май</option><option value="5">Июнь</option>
+      <option value="6">Июль</option><option value="7">Август</option><option value="8">Сентябрь</option>
+      <option value="9">Октябрь</option><option value="10">Ноябрь</option><option value="11">Декабрь</option>
+    </select>
+    <span style="font-size:10px;color:var(--t3)">—</span>
+    <select id="pdr-m-to" onchange="applyMonthRange()" style="padding:3px 7px;font-size:11px;font-family:inherit;border-radius:var(--r);border:.5px solid var(--b2);background:var(--s3);color:var(--t)">
+      <option value="0">Январь</option><option value="1">Февраль</option><option value="2">Март</option>
+      <option value="3">Апрель</option><option value="4">Май</option><option value="5">Июнь</option>
+      <option value="6">Июль</option><option value="7">Август</option><option value="8">Сентябрь</option>
+      <option value="9">Октябрь</option><option value="10">Ноябрь</option><option value="11">Декабрь</option>
+    </select>
+  </div>
+  <span id="pbar-info" style="margin-left:8px;font-size:11px;color:var(--t3)"></span>
+</div>
+<!-- GENERAL period bar (today/week/month/year/calendar) — for Expenses, GSM -->
+<div class="pbar" id="pbar-general" style="display:none">
+  <span class="pbar-lbl">Период:</span>
+  <button class="pbtn" id="gp-today"  onclick="setGenPeriod('today',this)">Сегодня</button>
+  <button class="pbtn" id="gp-week"   onclick="setGenPeriod('week',this)">Неделя</button>
+  <button class="pbtn active" id="gp-month" onclick="setGenPeriod('month',this)">Месяц</button>
+  <button class="pbtn" id="gp-year"   onclick="setGenPeriod('year',this)">Год</button>
+  <button class="pbtn" id="gp-custom" onclick="setGenPeriod('custom',this)">Период ▾</button>
+  <div class="dr" id="gpdr">
+    <input type="date" id="gpdr-from" onchange="applyGenPeriod()">
+    <span style="font-size:10px;color:var(--t3)">—</span>
+    <input type="date" id="gpdr-to" onchange="applyGenPeriod()">
+  </div>
+  <span id="gpbar-info" style="margin-left:8px;font-size:11px;color:var(--t3)"></span>
+</div>
+
+<div class="main">
+
+<!-- BUDGET -->
+<div id="page-budget">
+  <div class="metrics" id="bud-metrics"></div>
+  <div class="g2 mb10">
+    <div class="card">
+      <div class="ct"><i class="ti ti-trending-up"></i> OPEX план / факт по месяцам (млн тг)</div>
+      <div class="ch ch-lg"><canvas id="opex-chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct"><i class="ti ti-chart-pie"></i> Структура OPEX план (% от общего)</div>
+      <div class="ch ch-lg"><canvas id="pie-chart"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct"><i class="ti ti-table"></i> OPEX по статьям — план / факт за период</div>
+    <div style="display:grid;grid-template-columns:1fr 80px 80px 70px 36px 56px;gap:4px;font-size:9px;color:var(--t3);padding-bottom:5px;border-bottom:.5px solid var(--b);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">
+      <span>Статья</span><span style="text-align:right">План/мес</span><span style="text-align:right">Факт</span><span style="text-align:right">Остаток</span><span style="text-align:right">%</span><span></span>
+    </div>
+    <div id="bud-cats"></div>
+  </div>
+  <div class="card">
+    <div class="ct"><i class="ti ti-list"></i> OPEX по типам техники (план/мес)</div>
+    <div class="tw"><table class="tbl">
+      <thead><tr><th>Тип техники</th><th class="num">Кол-во</th><th class="num">OPEX/мес</th><th class="num">ГСМ/мес</th><th class="num">Сервис/мес</th><th class="num">ФОТ/мес</th></tr></thead>
+      <tbody id="bud-types"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- EXPENSES -->
+<div id="page-expenses" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <div style="font-size:13px;font-weight:500" id="exp-hdr">Затраты</div>
+    <div style="display:flex;gap:7px">
+      <button class="btn btn-b" onclick="refresh()"><i class="ti ti-refresh"></i> Обновить</button>
+      <button class="btn btn-g" onclick="askPin('add')"><i class="ti ti-plus"></i> Внести внеплановые затраты</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="filters">
+      <select id="ef-type" onchange="renderExp()">
+        <option value="">Все типы</option>
+        <option>ГСМ</option><option>Техническое обслуживание</option>
+        <option>Сервисное обслуживание</option><option>Расходники/оборудование</option><option>Внеплановые</option>
+      </select>
+      <input type="text" id="ef-srch" placeholder="Поиск..." oninput="renderExp()" style="width:160px">
+    </div>
+    <div class="tw"><table class="tbl">
+      <thead><tr><th>Дата</th><th>Тип</th><th>Описание</th><th>Контрагент</th><th>Техника / Г.Н.</th><th class="num">Общая сумма</th><th class="num">На машину</th><th></th></tr></thead>
+      <tbody id="exp-tbody"></tbody>
+    </table></div>
+    <div style="padding:6px 0;font-size:10px;color:var(--t2)" id="exp-foot"></div>
+  </div>
+</div>
+
+<!-- GSM -->
+<div id="page-gsm" style="display:none">
+  <div class="metrics" id="gsm-metrics"></div>
+  <div class="g2 mb10">
+    <div class="card">
+      <div class="ct"><i class="ti ti-trending-up"></i> ГСМ план / факт (млн тг)</div>
+      <div class="ch ch-lg"><canvas id="gsm-chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct"><i class="ti ti-droplet"></i> По типу топлива</div>
+      <div class="ch ch-lg"><canvas id="gsm-pie"></canvas></div>
+    </div>
+  </div>
+  <div class="card mb10">
+    <div class="ct"><i class="ti ti-car"></i> Расход и заправка по машинам за период</div>
+    <div class="hint" id="gsm-hint">⏳ Загрузка данных Omnicomm...</div>
+    <div class="filters">
+      <input type="text" id="gsm-srch" placeholder="Поиск по номеру..." oninput="renderGsmTable()">
+      <select id="gsm-fuel" onchange="renderGsmTable()"><option value="">Всё топливо</option><option>АИ-92</option><option>ДТ</option></select>
+    </div>
+    <div class="tw"><table class="tbl">
+      <thead><tr><th>Гос. номер</th><th>Марка</th><th>Топл.</th><th>Источник</th><th class="num">Расход, л</th><th class="num">Расход, тг</th><th class="num">Заправка, л</th><th class="num">Заправка, тг</th></tr></thead>
+      <tbody id="gsm-tbody"></tbody>
+    </table></div>
+    <div class="pg"><button id="gp-prev" onclick="gsmPg(-1)">← Назад</button><span id="gp-pg"></span><button id="gp-next" onclick="gsmPg(1)">Далее →</button><span style="margin-left:auto" id="gp-total"></span></div>
+  </div>
+  <div class="card">
+    <div class="ct"><i class="ti ti-receipt"></i> История счетов ГСМ</div>
+    <div class="tw"><table class="tbl">
+      <thead><tr><th>Дата</th><th>Счёт</th><th>Поставщик</th><th>Тип</th><th class="num">Литры</th><th class="num">Цена/л</th><th class="num">Сумма</th><th class="num">На маш.</th><th></th></tr></thead>
+      <tbody id="gsm-inv"></tbody>
+    </table></div>
+    <div style="margin-top:8px;text-align:right"><button class="btn btn-g" onclick="askPin('gsm')"><i class="ti ti-plus"></i> Добавить счёт</button></div>
+  </div>
+</div>
+
+<!-- FLEET -->
+<div id="page-fleet" style="display:none">
+  <div class="metrics" id="fleet-metrics"></div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:7px">
+      <div class="ct" style="margin-bottom:0"><i class="ti ti-truck"></i> Транспортные средства <span class="live" id="fleet-live" style="display:none"><span class="ldot"></span>Live</span></div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+        <span style="font-size:10px;color:var(--t2)">Период:</span>
+        <button class="pbtn active" id="fp-today" onclick="setFleetP('today',this)">Сегодня</button>
+        <button class="pbtn" id="fp-week" onclick="setFleetP('week',this)">Неделя</button>
+        <button class="pbtn" id="fp-month" onclick="setFleetP('month',this)">Месяц</button>
+        <button class="pbtn" id="fp-custom" onclick="setFleetP('custom',this)">Период ▾</button>
+        <div class="dr" id="fleet-dr">
+          <input type="date" id="fdr-from" onchange="refreshFleet()">
+          <span style="font-size:10px;color:var(--t3)">—</span>
+          <input type="date" id="fdr-to" onchange="refreshFleet()">
+        </div>
+        <button class="btn btn-g" onclick="refreshFleet()"><i class="ti ti-refresh"></i> Обновить</button>
+      </div>
+    </div>
+    <div class="hint" id="fleet-hint"></div>
+    <div class="filters">
+      <input type="text" id="fl-srch" placeholder="Поиск..." oninput="renderFleet()">
+      <select id="fl-type" onchange="renderFleet()">
+        <option value="">Все типы</option><option>Пикап</option><option>Экскаватор-погрузчик</option>
+        <option>Манипулятор КМУ</option><option>Бульдозер</option><option>Седельный тягач</option>
+        <option>Трактор-траншеекопатель</option><option>Установка ГНБ</option><option>Траншеекопатель</option>
+      </select>
+      <select id="fl-conn" onchange="renderFleet()"><option value="">Все статусы</option><option value="online">В сети</option><option value="offline">Не в сети</option></select>
+      <select id="fl-fuel" onchange="renderFleet()"><option value="">Всё</option><option>АИ-92</option><option>ДТ</option></select>
+    </div>
+    <div class="tw"><table class="tbl">
+      <thead><tr>
+        <th>№</th><th>Гос. номер</th><th>Марка / Модель</th><th>Тип</th><th>Топл.</th>
+        <th>Связь</th><th>Статус</th><th class="num">Скорость</th>
+        <th class="num" id="th-c1">Остаток бака</th>
+        <th class="num" id="th-c2">Одометр CAN, км</th>
+        <th>Сигнал</th>
+      </tr></thead>
+      <tbody id="fleet-tbody"></tbody>
+    </table></div>
+    <div class="pg"><button id="fl-prev" onclick="flPg(-1)">← Назад</button><span id="fl-pg"></span><button id="fl-next" onclick="flPg(1)">Далее →</button><span style="margin-left:auto" id="fl-total"></span></div>
+  </div>
+</div>
+
+</div>
+
+<!-- PIN Modal -->
+<div class="modal-bg" id="pin-modal">
+  <div class="modal" style="max-width:300px;text-align:center">
+    <h3 style="justify-content:center"><i class="ti ti-lock"></i> PIN-код</h3>
+    <input type="password" class="pin-inp" id="pin-inp" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter')checkPin()">
+    <div class="pin-err" id="pin-err">Неверный PIN</div>
+    <div style="margin-top:12px;display:flex;gap:7px;justify-content:center">
+      <button class="btn btn-b" onclick="checkPin()"><i class="ti ti-check"></i> Войти</button>
+      <button class="btn" onclick="document.getElementById('pin-modal').classList.remove('open')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Expense Modal -->
+<div class="modal-bg" id="exp-modal">
+  <div class="modal">
+    <button class="mx" onclick="document.getElementById('exp-modal').classList.remove('open')">×</button>
+    <h3><i class="ti ti-plus"></i> Внеплановые затраты</h3>
+    <div class="frow" style="margin-bottom:9px">
+      <div class="fgrp"><label class="flb">Дата *</label><input type="date" class="fi" id="f-date"></div>
+      <div class="fgrp"><label class="flb">Тип</label>
+        <select class="fi" id="f-type"><option value="Внеплановые">Внеплановые</option><option value="Техническое обслуживание">ТО</option><option value="Сервисное обслуживание">Сервис</option><option value="Расходники/оборудование">Расходники</option></select>
+      </div>
+    </div>
+    <div class="frow" style="margin-bottom:9px">
+      <div class="fgrp"><label class="flb">Сумма (тг) *</label><input type="number" class="fi" id="f-amt"></div>
+      <div class="fgrp"><label class="flb">Контрагент</label><input type="text" class="fi" id="f-contr"></div>
+    </div>
+    <div class="fgrp"><label class="flb">Описание *</label><input type="text" class="fi" id="f-desc"></div>
+    <div class="fgrp"><label class="flb">Гос. номера (через запятую)</label><input type="text" class="fi" id="f-plates" placeholder="522CY01, 578CY01..."></div>
+    <div style="display:flex;gap:7px;margin-top:12px">
+      <button class="btn btn-g" onclick="saveExp()"><i class="ti ti-check"></i> Сохранить</button>
+      <button class="btn" onclick="document.getElementById('exp-modal').classList.remove('open')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add GSM Invoice Modal -->
+<div class="modal-bg" id="gsm-modal">
+  <div class="modal">
+    <button class="mx" onclick="document.getElementById('gsm-modal').classList.remove('open')">×</button>
+    <h3><i class="ti ti-gas-station"></i> Добавить счёт ГСМ</h3>
+    <div class="frow" style="margin-bottom:9px">
+      <div class="fgrp"><label class="flb">Дата *</label><input type="date" class="fi" id="gi-date"></div>
+      <div class="fgrp"><label class="flb">Тип</label><select class="fi" id="gi-type"><option value="ДТ">ДТ (дизель)</option><option value="АИ-92">АИ-92 (бензин)</option></select></div>
+    </div>
+    <div class="frow" style="margin-bottom:9px">
+      <div class="fgrp"><label class="flb">№ Счёта</label><input type="text" class="fi" id="gi-bill"></div>
+      <div class="fgrp"><label class="flb">Поставщик</label><input type="text" class="fi" id="gi-supp"></div>
+    </div>
+    <div class="frow" style="margin-bottom:9px">
+      <div class="fgrp"><label class="flb">Литры *</label><input type="number" class="fi" id="gi-liters" oninput="calcG()"></div>
+      <div class="fgrp"><label class="flb">Цена/л (тг) *</label><input type="number" class="fi" id="gi-ppl" oninput="calcG()"></div>
+    </div>
+    <div class="fgrp"><label class="flb">Сумма (тг)</label><input type="number" class="fi" id="gi-amt" readonly style="opacity:.7"></div>
+    <div style="display:flex;gap:7px;margin-top:12px">
+      <button class="btn btn-g" onclick="saveGsm()"><i class="ti ti-check"></i> Сохранить</button>
+      <button class="btn" onclick="document.getElementById('gsm-modal').classList.remove('open')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API='https://kz.omnicomm.online',LOGIN='fto5',PASS='F1jnvvbAV',PIN='4682';
+const LC=54,HC=72,PG=25;
+
+// ── BUDGET DATA ──────────────────────────────
+const BUDGET=[
+  {type:'Кабелеукладчик Shantui',  n:12,opex:57049286,gsm:31500000,svc:11181286,fot:13830000,full:77455238},
+  {type:'Седельный тягач c тралом',n:9, opex:22452066,gsm:10500000,svc:5068088, fot:13830000,full:29402122},
+  {type:'Манипулятор с КМУ 6*6',   n:17,opex:34416500,gsm:6300000, svc:3626000, fot:13830000,full:43821793},
+  {type:'Буровая установка ГНБ',   n:5, opex:3315833, gsm:2520000, svc:4900000, fot:0,       full:7049358},
+  {type:'Прицеп для ГНБ',          n:5, opex:920833,  gsm:0,       svc:1750000, fot:0,       full:2249490},
+  {type:'Экскаватор-погрузчик',    n:24,opex:48523250,gsm:6300000, svc:3593625, fot:13830000,full:61683327},
+  {type:'Жилой вагончик',          n:16,opex:1213333, gsm:0,       svc:450000,  fot:0,       full:2743946},
+  {type:'Хозяйственный вагончик',  n:5, opex:420833,  gsm:0,       svc:550000,  fot:0,       full:1005442},
+  {type:'Траншеекопатель Hidromek',n:5, opex:240625,  gsm:0,       svc:577500,  fot:0,       full:679082},
+  {type:'Дизельный генератор',     n:5, opex:1753333, gsm:3780000, svc:350000,  fot:0,       full:2032351},
+  {type:'Траншеекопатель DongFeng',n:5, opex:7488750, gsm:2100000, svc:1505000, fot:13830000,full:8644681},
+  {type:'Траншеекопатель XCMG',    n:2, opex:3251479, gsm:2520000, svc:2620875, fot:13830000,full:4052735},
+  {type:'Пикап 4х4',               n:54,opex:21456000,gsm:1980000, svc:1500000, fot:0,       full:30209189},
+];
+// OPEX = Обслуживание + GPS + Стоянка + Амортизация (без ГСМ и ФОТ)
+const OPEX_SVC   = 37672374;  // Обслуживание/мес
+const OPEX_GPS   = 2952000;   // GPS абонплата/мес
+const OPEX_PARK  = 3960000;   // Стоянка/мес
+const OPEX_AMORT = 68526630;  // Амортизация/мес
+const OPEX_MONTH = OPEX_SVC + OPEX_GPS + OPEX_PARK + OPEX_AMORT; // 113,111,004 тг/мес
+const GSM_PLAN   = 67500000;  // ГСМ план/мес (отдельно)
+
+const OPEX_CATS=[
+  {name:'Обслуживание', plan:OPEX_SVC,   col:'#388bfd'},
+  {name:'Амортизация',  plan:OPEX_AMORT, col:'#e3b341'},
+  {name:'GPS',          plan:OPEX_GPS,   col:'#39c5cf'},
+  {name:'Стоянка',      plan:OPEX_PARK,  col:'#8b949e'},
+];
+
+const ML=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+// Факт затрат по месяцам (млн тг) — обновляется из expenses
+const OPEX_PLAN_M=[113.1,113.1,113.1,113.1,113.1,113.1,113.1,113.1,113.1,113.1,113.1,113.1];
+const OPEX_FACT_M=[0,0,0,null,null,null,null,null,null,null,null,null];
+const GSM_PLAN_M=[67.5,67.5,67.5,67.5,67.5,67.5,67.5,67.5,67.5,67.5,67.5,67.5];
+const GSM_FACT_M=[0,0,0,40.85,0,null,null,null,null,null,null,null];
+
+const YEAR=2026;
+
+function getPeriodMonths(){
+  // Возвращает {fromMonth, toMonth, months (кол-во)}
+  return{fromM:periodFromMonth, toM:periodToMonth, count:periodToMonth-periodFromMonth+1};
+}
+
+// ── TID_MAP ──────────────────────────────────
+const TID_MAP={336068546:'531СТ01',336068858:'539СТ01',336070375:'729CW01',336070376:'899CW01',336070377:'897CW01',336070378:'822CW01',336070423:'785CV01',336070435:'721CW01',336070436:'882CW01',336070437:'781CV01',336070438:'763CV01',336071283:'267CY01',336071284:'284CY01',336071285:'235CY01',336071286:'286CY01',336071315:'713CY01',336071317:'271CY01',336071667:'231CZ01',336071668:'109CZ01',336071669:'812CZ01',336071670:'285CZ01',336071692:'132CZ01',336071693:'432CZ01',336071694:'913CZ01',336071756:'810CZ01',336071757:'052CZ01',336071803:'376CZ01',336071805:'411CZ01',336071806:'308CZ01',336072132:'254CY01',336072134:'256CY01',336072139:'801CY01',336072219:'291CY01',336072220:'273CY01',336072222:'253CY01',336072233:'484CY01',336072403:'901CZ01',336072404:'722CZ01',336072405:'991CZ01',336072437:'336CZ01',336072443:'280CZ01',336072444:'510CZ01',336072445:'036DA01',336072446:'784CV01',336072960:'338DB01',336072961:'533DB01',336072962:'217DB01',336072989:'582DC01',336073019:'382DC01',336073020:'562DC01',336073021:'832DC01',336073668:'527CY01',336073669:'246CY01',336073670:'257CY01',203007118:'AFE544Z',203009932:'AFE752Z',336071671:'AOD640Z',336071675:'AOD641Z',336071672:'APD377Z',336071673:'APD370Z',336071674:'APD374Z',336071677:'APD375Z',336073667:'APD376Z',336071695:'AOD566Z',336071696:'AOD565Z',336071699:'AOD704Z',336071725:'AOD562Z',336071726:'AOD563Z',336071753:'AOD710Z',336071787:'AGE669Z',336071788:'AGE712Z',336071789:'AGE650Z',336071790:'AGE714Z',336071792:'AOD708Z',336071793:'AOD709Z',336071794:'AOD703Z',336071795:'AGE649Z',336071796:'AOD706Z',336071797:'AOD707Z',336071798:'AOD705Z',336072114:'APD364Z',336072993:'AGE670Z',336073229:'AOD564Z',336072140:'551CY01',336072141:'522CY01',336072215:'578CY01',336072987:'092DE01',336072990:'095DE01',336073022:'091DE01',336074150:'334DC01',336074151:'335DC01',336074152:'377DC01',336074241:'093DE01',336074324:'094DE01',336074330:'178DG01',336074331:'175DG01',336074332:'182DG01',336074333:'898DF01',336074347:'179DG01',336074348:'176DG01',336072216:'316CR01',336072217:'643CX01',336072218:'642CX01',336074886:'142DC01',336074889:'152DC01',336074996:'154DC01',336075018:'127DC01',336075021:'062DC01',336075045:'153DC01',336072846:'AGE944Z',336072868:'AGE942Z',336072991:'AOD813Z',336072992:'AGE943Z',1198016959:'AHE360Z',1198004788:'AFE573Z',1198004809:'AFE572Z',1198005658:'APD306Z',1198006374:'APD305Z',1198007721:'APD308Z',1198007724:'APD307Z',1198017627:'Z589APD',1198018509:'Z436AKE',1198018627:'Z493AKE',1198019183:'Z476ALE',1198020163:'Z473ALE',1198020164:'Z482ALE'};
+
+// ── REGISTRY ─────────────────────────────────
+const REG=[{n:1,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'531СТ01',year:2023,fuel:'АИ-92',col:'light'},{n:2,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'539СТ01',year:2023,fuel:'АИ-92',col:'light'},{n:3,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'721CW01',year:2023,fuel:'АИ-92',col:'light'},{n:4,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'729CW01',year:2023,fuel:'АИ-92',col:'light'},{n:5,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'763CV01',year:2023,fuel:'АИ-92',col:'light'},{n:6,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'781CV01',year:2023,fuel:'АИ-92',col:'light'},{n:7,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'785CV01',year:2023,fuel:'АИ-92',col:'light'},{n:8,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'822CW01',year:2023,fuel:'АИ-92',col:'light'},{n:9,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'882CW01',year:2023,fuel:'АИ-92',col:'light'},{n:10,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'897CW01',year:2023,fuel:'АИ-92',col:'light'},{n:11,type:'Пикап',brand:'GREAT WALL',model:'KINGKONG POER',plate:'899CW01',year:2023,fuel:'АИ-92',col:'light'},{n:12,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'235CY01',year:2024,fuel:'АИ-92',col:'light'},{n:13,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'253CY01',year:2024,fuel:'АИ-92',col:'light'},{n:14,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'484CY01',year:2024,fuel:'АИ-92',col:'light'},{n:15,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'713CY01',year:2024,fuel:'АИ-92',col:'light'},{n:16,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'801CY01',year:2024,fuel:'АИ-92',col:'light'},{n:17,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'246CY01',year:2024,fuel:'АИ-92',col:'light'},{n:18,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'254CY01',year:2024,fuel:'АИ-92',col:'light'},{n:19,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'256CY01',year:2024,fuel:'АИ-92',col:'light'},{n:20,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'257CY01',year:2024,fuel:'АИ-92',col:'light'},{n:21,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'267CY01',year:2024,fuel:'АИ-92',col:'light'},{n:22,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'271CY01',year:2024,fuel:'АИ-92',col:'light'},{n:23,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'273CY01',year:2024,fuel:'АИ-92',col:'light'},{n:24,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'284CY01',year:2024,fuel:'АИ-92',col:'light'},{n:25,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'286CY01',year:2024,fuel:'АИ-92',col:'light'},{n:26,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'291CY01',year:2024,fuel:'АИ-92',col:'light'},{n:27,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'036DA01',year:2025,fuel:'АИ-92',col:'light'},{n:28,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'308CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:29,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'510CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:30,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'527CY01',year:2025,fuel:'АИ-92',col:'light'},{n:31,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'722CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:32,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'784CV01',year:2025,fuel:'АИ-92',col:'light'},{n:33,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'810CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:34,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'812CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:35,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'109CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:36,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'132CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:37,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'231CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:38,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'280CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:39,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'336CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:40,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'376CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:41,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'411CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:42,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'913CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:43,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'991CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:44,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'432CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:45,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'052CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:46,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'285CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:47,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'901CZ01',year:2025,fuel:'АИ-92',col:'light'},{n:48,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'533DB01',year:2025,fuel:'АИ-92',col:'light'},{n:49,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'217DB01',year:2025,fuel:'АИ-92',col:'light'},{n:50,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'338DB01',year:2025,fuel:'АИ-92',col:'light'},{n:51,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'382DC01',year:2025,fuel:'АИ-92',col:'light'},{n:52,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'562DC01',year:2025,fuel:'АИ-92',col:'light'},{n:53,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'582DC01',year:2025,fuel:'АИ-92',col:'light'},{n:54,type:'Пикап',brand:'CHANGAN',model:'HUNTER PLUS',plate:'832DC01',year:2025,fuel:'АИ-92',col:'light'},{n:55,type:'Седельный тягач',brand:'HOWO',model:'V7',plate:'642CX01',year:2024,fuel:'ДТ',col:'heavy'},{n:56,type:'Седельный тягач',brand:'HOWO',model:'V7',plate:'643CX01',year:2024,fuel:'ДТ',col:'heavy'},{n:57,type:'Седельный тягач',brand:'HOWO',model:'V7',plate:'316CR01',year:2024,fuel:'ДТ',col:'heavy'},{n:58,type:'Седельный тягач',brand:'HOWO',model:'MAX',plate:'062DC01',year:2025,fuel:'ДТ',col:'heavy'},{n:59,type:'Седельный тягач',brand:'HOWO',model:'MAX',plate:'127DC01',year:2025,fuel:'ДТ',col:'heavy'},{n:60,type:'Седельный тягач',brand:'HOWO',model:'MAX',plate:'142DC01',year:2025,fuel:'ДТ',col:'heavy'},{n:61,type:'Седельный тягач',brand:'HOWO',model:'MAX',plate:'152DC01',year:2025,fuel:'ДТ',col:'heavy'},{n:62,type:'Седельный тягач',brand:'HOWO',model:'MAX',plate:'153DC01',year:2025,fuel:'ДТ',col:'heavy'},{n:63,type:'Седельный тягач',brand:'HOWO',model:'MAX',plate:'154DC01',year:2025,fuel:'ДТ',col:'heavy'},{n:64,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'522CY01',year:2024,fuel:'ДТ',col:'heavy'},{n:65,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'551CY01',year:2024,fuel:'ДТ',col:'heavy'},{n:66,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'578CY01',year:2024,fuel:'ДТ',col:'heavy'},{n:67,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'377DC01',year:2025,fuel:'ДТ',col:'heavy'},{n:68,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'334DC01',year:2025,fuel:'ДТ',col:'heavy'},{n:69,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'335DC01',year:2025,fuel:'ДТ',col:'heavy'},{n:70,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'091DE01',year:2025,fuel:'ДТ',col:'heavy'},{n:71,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'092DE01',year:2025,fuel:'ДТ',col:'heavy'},{n:72,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'093DE01',year:2025,fuel:'ДТ',col:'heavy'},{n:73,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'094DE01',year:2025,fuel:'ДТ',col:'heavy'},{n:74,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'095DE01',year:2025,fuel:'ДТ',col:'heavy'},{n:75,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'175DG01',year:2025,fuel:'ДТ',col:'heavy'},{n:76,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'176DG01',year:2025,fuel:'ДТ',col:'heavy'},{n:77,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'178DG01',year:2025,fuel:'ДТ',col:'heavy'},{n:78,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'179DG01',year:2025,fuel:'ДТ',col:'heavy'},{n:79,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'182DG01',year:2025,fuel:'ДТ',col:'heavy'},{n:80,type:'Манипулятор КМУ',brand:'DongFeng',model:'EQ3250GLV',plate:'898DF01',year:2025,fuel:'ДТ',col:'heavy'},{n:81,type:'Бульдозер',brand:'Shantui',model:'SD32 Rops',plate:'AFE572Z',year:2024,fuel:'ДТ',col:'heavy'},{n:82,type:'Бульдозер',brand:'Shantui',model:'SD32 Rops',plate:'AFE573Z',year:2024,fuel:'ДТ',col:'heavy'},{n:83,type:'Бульдозер',brand:'Shantui',model:'SD32 Rops',plate:'APD308Z',year:2024,fuel:'ДТ',col:'heavy'},{n:84,type:'Бульдозер',brand:'Shantui',model:'SD32 Rops',plate:'APD306Z',year:2024,fuel:'ДТ',col:'heavy'},{n:85,type:'Бульдозер',brand:'Shantui',model:'SD32 Rops',plate:'APD307Z',year:2024,fuel:'ДТ',col:'heavy'},{n:86,type:'Бульдозер',brand:'Shantui',model:'SD32 Rops',plate:'APD305Z',year:2024,fuel:'ДТ',col:'heavy'},{n:87,type:'Бульдозер',brand:'Shantui',model:'SD34-B3 XL',plate:'Z589APD',year:2025,fuel:'ДТ',col:'heavy'},{n:88,type:'Бульдозер',brand:'Shantui',model:'SD34-B3 XL',plate:'Z436AKE',year:2025,fuel:'ДТ',col:'heavy'},{n:89,type:'Бульдозер',brand:'Shantui',model:'SD34-B3 XL',plate:'Z493AKE',year:2025,fuel:'ДТ',col:'heavy'},{n:90,type:'Бульдозер',brand:'Shantui',model:'SD34-B3 XL',plate:'Z476ALE',year:2025,fuel:'ДТ',col:'heavy'},{n:91,type:'Бульдозер',brand:'Shantui',model:'SD34-B3 XL',plate:'Z473ALE',year:2025,fuel:'ДТ',col:'heavy'},{n:92,type:'Бульдозер',brand:'Shantui',model:'SD34-B3 XL',plate:'Z482ALE',year:2025,fuel:'ДТ',col:'heavy'},{n:93,type:'Трактор-траншеекопатель',brand:'DongFeng',model:'DF904',plate:'APD370Z',year:2025,fuel:'ДТ',col:'heavy'},{n:94,type:'Трактор-траншеекопатель',brand:'DongFeng',model:'DF905',plate:'APD377Z',year:2025,fuel:'ДТ',col:'heavy'},{n:95,type:'Трактор-траншеекопатель',brand:'DongFeng',model:'DF906',plate:'APD376Z',year:2025,fuel:'ДТ',col:'heavy'},{n:96,type:'Трактор-траншеекопатель',brand:'DongFeng',model:'DF907',plate:'APD375Z',year:2025,fuel:'ДТ',col:'heavy'},{n:97,type:'Трактор-траншеекопатель',brand:'DongFeng',model:'DF908',plate:'APD374Z',year:2025,fuel:'ДТ',col:'heavy'},{n:98,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'102 B',plate:'AFE752Z',year:2024,fuel:'ДТ',col:'heavy'},{n:99,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'103 B',plate:'AFE544Z',year:2024,fuel:'ДТ',col:'heavy'},{n:100,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'104 B',plate:'APD364Z',year:2024,fuel:'ДТ',col:'heavy'},{n:101,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'105 B',plate:'AOD562Z',year:2024,fuel:'ДТ',col:'heavy'},{n:102,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'106 B',plate:'AOD563Z',year:2025,fuel:'ДТ',col:'heavy'},{n:103,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'107 B',plate:'AOD564Z',year:2025,fuel:'ДТ',col:'heavy'},{n:104,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'108 B',plate:'AOD565Z',year:2025,fuel:'ДТ',col:'heavy'},{n:105,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'109 B',plate:'AOD566Z',year:2025,fuel:'ДТ',col:'heavy'},{n:106,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'110 B',plate:'AOD707Z',year:2025,fuel:'ДТ',col:'heavy'},{n:107,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'111 B',plate:'AOD706Z',year:2025,fuel:'ДТ',col:'heavy'},{n:108,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'112 B',plate:'AOD705Z',year:2025,fuel:'ДТ',col:'heavy'},{n:109,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'113 B',plate:'AOD704Z',year:2025,fuel:'ДТ',col:'heavy'},{n:110,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'114 B',plate:'AOD703Z',year:2025,fuel:'ДТ',col:'heavy'},{n:111,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'115 B',plate:'AOD710Z',year:2025,fuel:'ДТ',col:'heavy'},{n:112,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'116 B',plate:'AOD709Z',year:2025,fuel:'ДТ',col:'heavy'},{n:113,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'117 B',plate:'AOD708Z',year:2025,fuel:'ДТ',col:'heavy'},{n:114,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'118 B',plate:'AGE649Z',year:2025,fuel:'ДТ',col:'heavy'},{n:115,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'119 B',plate:'AGE650Z',year:2025,fuel:'ДТ',col:'heavy'},{n:116,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'120 B',plate:'AGE669Z',year:2025,fuel:'ДТ',col:'heavy'},{n:117,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'121 B',plate:'AGE670Z',year:2025,fuel:'ДТ',col:'heavy'},{n:118,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'122 B',plate:'AGE714Z',year:2025,fuel:'ДТ',col:'heavy'},{n:119,type:'Экскаватор-погрузчик',brand:'Hidromek',model:'123 B',plate:'AGE712Z',year:2025,fuel:'ДТ',col:'heavy'},{n:120,type:'Установка ГНБ',brand:'Goodeng',model:'GD200LS',plate:'AOD813Z',year:2025,fuel:'ДТ',col:'heavy'},{n:121,type:'Установка ГНБ',brand:'Goodeng',model:'GD200LS',plate:'AGE944Z',year:2025,fuel:'ДТ',col:'heavy'},{n:122,type:'Установка ГНБ',brand:'Goodeng',model:'GD200LS',plate:'AGE942Z',year:2025,fuel:'ДТ',col:'heavy'},{n:123,type:'Установка ГНБ',brand:'Goodeng',model:'GD200LS',plate:'AGE943Z',year:2025,fuel:'ДТ',col:'heavy'},{n:124,type:'Установка ГНБ',brand:'Goodeng',model:'GD200LS',plate:'AHE360Z',year:2025,fuel:'ДТ',col:'heavy'},{n:125,type:'Траншеекопатель',brand:'XCMG',model:'XMT550',plate:'AOD640Z',year:2025,fuel:'ДТ',col:'heavy'},{n:126,type:'Траншеекопатель',brand:'XCMG',model:'XMT550',plate:'AOD641Z',year:2025,fuel:'ДТ',col:'heavy'}];
+
+// ── EXPENSES ─────────────────────────────────
+let expenses=[
+  {id:'e1',date:'2026-04-22',type:'Сервисное обслуживание',contr:'ТОО Инженерная служба Авто Тех',amt:1675073,desc:'Жидкость для систем 75 шт, Антифриз',plates:['522CY01','578CY01','551CY01','335DC01','377DC01','091DE01','092DE01','093DE01','094DE01','095DE01','316CR01','642CX01','643CX01','127DC01','062DC01','142DC01','152DC01','153DC01','154DC01']},
+  {id:'e2',date:'2026-04-28',type:'Сервисное обслуживание',contr:'ТОО Инженерная служба Авто Тех',amt:1100000,desc:'Жидкость для систем 50 шт',plates:['522CY01','578CY01','551CY01','335DC01','377DC01','091DE01','092DE01','093DE01','094DE01','095DE01','316CR01','642CX01','643CX01','127DC01','062DC01','142DC01','152DC01','153DC01','154DC01']},
+  {id:'e3',date:'2026-04-24',type:'Расходники/оборудование',contr:'ТОО QAZPOLYMER GROUP',amt:3131034,desc:'Мини АЗС, ёмкость, кран, Фитинг',plates:[]},
+  {id:'e4',date:'2026-04-28',type:'Расходники/оборудование',contr:'ТОО TechEX',amt:160000,desc:'Аккумуляторы для ГНБ',plates:['AOD813Z','AGE944Z','AGE942Z','AGE943Z','AHE360Z']},
+  {id:'e5',date:'2026-04-29',type:'ГСМ',contr:'ТОО PetroRetail',amt:4085370,desc:'АИ-92 + ДТ, счёт KZ454748',plates:[]},
+  {id:'e6',date:'2026-05-04',type:'Техническое обслуживание',contr:'ТОО MyCar Aktau',amt:123035,desc:'ТО пикап',plates:['901CZ01']},
+  {id:'e7',date:'2026-05-04',type:'Техническое обслуживание',contr:'ТОО MyCar Aktau',amt:128735,desc:'ТО пикап',plates:['510CZ01']},
+  {id:'e8',date:'2026-05-05',type:'Сервисное обслуживание',contr:'ТОО Инженерная служба Авто Тех',amt:1100000,desc:'Жидкость для систем 50 шт',plates:['522CY01','578CY01','551CY01','335DC01','377DC01','091DE01','092DE01','093DE01','094DE01','095DE01','316CR01','642CX01','643CX01','127DC01','062DC01','142DC01','152DC01','153DC01','154DC01']},
+];
+let gsmInvoices=[
+  {id:'g1',date:'2026-04-29',bill:'KZ454748',supp:'PetroRetail ТОО',type:'ДТ',   liters:11070,ppl:323,amt:3575610},
+  {id:'g2',date:'2026-04-29',bill:'KZ454748',supp:'PetroRetail ТОО',type:'АИ-92',liters:2160, ppl:236,amt:509760},
+];
+
+// ── STATE ────────────────────────────────────
+let jwt=null,gpsMap={},periodData={},gsmData={};
+let period='month',fleetPeriod='today';
+let periodFromMonth=new Date().getMonth(),periodToMonth=new Date().getMonth();
+// General period (expenses, gsm)
+let genPeriod='month';
+let genFrom=null,genTo=null; // for custom calendar
+let flPgIdx=0,flFiltered=[],gsmPgIdx=0,gsmFiltered=[];
+let charts={},pinAction=null;
+
+// ── HELPERS ──────────────────────────────────
+const $=id=>document.getElementById(id);
+const fmtN=n=>n==null?'—':Math.round(n).toLocaleString('ru-RU');
+const fmt =n=>fmtN(n)+' тг';
+const fmtM=n=>(n/1e6).toFixed(1)+' млн';
+const fmtL=n=>n==null?'—':Math.round(n*10)/10+' л';
+const fd  =d=>{if(!d)return'—';const[y,m,dd]=d.split('-');return`${dd}.${m}.${y}`};
+const fmtAgo=ts=>{if(!ts)return'—';const m=Math.floor((Date.now()/1000-ts)/60);if(m<1)return'сейчас';if(m<60)return m+'мин';if(m<1440)return Math.floor(m/60)+'ч';return Math.floor(m/1440)+'д'};
+
+function getPD(){
+  // Период задаётся через periodFromMonth / periodToMonth (0–11)
+  const from=new Date(YEAR, periodFromMonth, 1);
+  const to  =new Date(YEAR, periodToMonth+1, 0, 23, 59, 59);
+  return{from,to,fromTs:Math.floor(from/1000),toTs:Math.floor(to/1000),
+         fromM:periodFromMonth, toM:periodToMonth, count:periodToMonth-periodFromMonth+1};
+}
+// General period dates (for expenses and GSM)
+function getGenPD(){
+  const now=new Date();
+  let from,to=new Date(now.getFullYear(),now.getMonth(),now.getDate(),23,59,59);
+  if(genPeriod==='today'){
+    from=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  } else if(genPeriod==='week'){
+    from=new Date(now);from.setDate(now.getDate()-6);from.setHours(0,0,0,0);
+  } else if(genPeriod==='year'){
+    from=new Date(now.getFullYear(),0,1);
+    to  =new Date(now.getFullYear(),11,31,23,59,59);
+  } else if(genPeriod==='custom'&&genFrom&&genTo){
+    from=new Date(genFrom);to=new Date(genTo+'T23:59:59');
+  } else {
+    // month (default)
+    from=new Date(now.getFullYear(),now.getMonth(),1);
+    to  =new Date(now.getFullYear(),now.getMonth()+1,0,23,59,59);
+  }
+  return{from,to,fromTs:Math.floor(from/1000),toTs:Math.floor(to/1000)};
+}
+function setGenPeriod(p,btn){
+  genPeriod=p;
+  document.querySelectorAll('#pbar-general .pbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const cdr=$('gpdr');if(cdr)cdr.className='dr'+(p==='custom'?' show':'');
+  updateGenPbarInfo();
+  const pg=['budget','expenses','gsm','fleet'].find(p=>$('page-'+p)?.style.display!=='none');
+  if(pg==='expenses')renderExp();
+  if(pg==='gsm'){const{fromTs,toTs}=getGenPD();gsmData={};loadGsmData(fromTs,toTs);}
+}
+function applyGenPeriod(){
+  genFrom=$('gpdr-from').value;
+  genTo  =$('gpdr-to').value;
+  if(genFrom&&genTo) setGenPeriod('custom',document.getElementById('gp-custom'));
+}
+function updateGenPbarInfo(){
+  const{from,to}=getGenPD();
+  const fmt=d=>d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  const el=$('gpbar-info');
+  if(el)el.textContent=genPeriod==='today'?'Сегодня':genPeriod==='week'?'7 дней':`${fmt(from)} — ${fmt(to)}`;
+}
+
+function getFD(){
+  const now=new Date();let from=new Date(now.getFullYear(),now.getMonth(),1),to=new Date();
+  if(fleetPeriod==='today'){from=new Date(now.getFullYear(),now.getMonth(),now.getDate());}
+  else if(fleetPeriod==='week'){from=new Date(now);from.setDate(now.getDate()-7);from.setHours(0,0,0,0);}
+  else if(fleetPeriod==='custom'){const f=$('fdr-from').value,t=$('fdr-to').value;from=f?new Date(f):from;to=t?new Date(t+'T23:59:59'):to;}
+  return{fromTs:Math.floor(from/1000),toTs:Math.floor(to/1000)};
+}
+function filtExp(){
+  const{from,to}=getGenPD();
+  return expenses.filter(e=>{const d=new Date(e.date);return d>=from&&d<=to;});
+}
+function setConn(ok,msg){$('sdot').className='sdot '+(ok===true?'s-ok':ok===false?'s-err':'s-load');$('conn-txt').textContent=msg;}
+function getCS(v){const g=gpsMap[v.plate];if(!g||!g.eventDate)return'offline';return(Date.now()/1000-g.eventDate)<=48*3600?'online':'offline';}
+function getMS(v){const g=gpsMap[v.plate];if(!g||getCS(v)==='offline')return null;if((Date.now()/1000-g.eventDate)>3600)return'parked';if(g.speed>2)return'moving';if(g.ign)return'idle';return'parked';}
+function cBadge(st){return st==='online'?'<span class="badge b-green">● В сети</span>':'<span class="badge b-red">Не в сети</span>';}
+function mBadge(st){if(!st)return'—';return{moving:'<span class="badge b-blue">Едет</span>',idle:'<span class="badge b-amber">Холостой</span>',parked:'<span class="badge b-gray">Стоянка</span>'}[st]||'—';}
+
+// ── API ──────────────────────────────────────
+async function apiR(method,path,body=null){
+  const h={'Content-Type':'application/json'};
+  if(jwt)h['Authorization']='JWT '+jwt;
+  const r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):null});
+  const t=await r.text();try{return{code:r.status,data:JSON.parse(t)};}catch{return{code:r.status,data:t};}
+}
+async function doAuth(){
+  $('ov-msg').textContent='Авторизация Omnicomm...';setConn(null,'Подключение...');
+  const{code,data}=await apiR('POST','/auth/login?jwt=1',{login:LOGIN,password:PASS});
+  if(code===200&&data.jwt){jwt=data.jwt;return true;}
+  setConn(false,'Ошибка авторизации');return false;
+}
+async function loadGPS(){
+  const tids=Object.keys(TID_MAP).map(Number);
+  const{code,data}=await apiR('POST','/ls/api/v1/reports/currentState',{ids:tids});
+  if(code!==200)return;
+  const arr=Array.isArray(data)?data:(data.data||[]);
+  const t2p={};Object.entries(TID_MAP).forEach(([t,p])=>{t2p[Number(t)]=p;});
+  gpsMap={};
+  arr.forEach((item,i)=>{const p=t2p[tids[i]];if(p)gpsMap[p]={speed:item.speed,fuel1:item.currentFuelVolumeTank1,fuel2:item.currentFuelVolumeTank2,ign:item.currentIgn,eventDate:item.eventDate};});
+  if(Object.keys(gpsMap).length<10){
+    gpsMap={};arr.forEach(item=>{
+      const rn=(item.regNumb||'').replace(/[-\s]/g,'').toUpperCase();
+      Object.entries(TID_MAP).forEach(([,p])=>{const pc=p.replace(/[-\s]/g,'').toUpperCase();if(rn.includes(pc)||pc.includes(rn.slice(-6)))gpsMap[p]={speed:item.speed,fuel1:item.currentFuelVolumeTank1,fuel2:item.currentFuelVolumeTank2,ign:item.currentIgn,eventDate:item.eventDate};});
+    });
+  }
+}
+async function loadFleetStats(fromTs,toTs){
+  const tids=Object.keys(TID_MAP).map(Number);
+  const t2p={};Object.entries(TID_MAP).forEach(([t,p])=>{t2p[Number(t)]=p;});
+  periodData={};const B=5,isT=(fleetPeriod==='today');
+  for(let i=0;i<tids.length;i+=B){
+    const chunk=tids.slice(i,i+B);
+    await Promise.all(chunk.map(async tid=>{
+      const plate=t2p[tid];if(!plate)return;
+      try{
+        const base=`/ls/api/v1/reports/statistics?timeBegin=${fromTs}&timeEnd=${toTs}&vehicles=[${tid}]`;
+        const rs=await Promise.all([apiR('GET',base+'&dataGroups=[can]'),...(isT?[]:[apiR('GET',base+'&dataGroups=[fuel]')])]);
+        let odo=null,fl=null;
+        if(rs[0].code===200&&rs[0].data?.code===0){const v=rs[0].data.data?.vehicleDataList?.[0];if(v?.can?.distance!=null)odo=Math.round(v.can.distance*10)/10;}
+        if(!isT&&rs[1]?.code===200&&rs[1]?.data?.code===0){const v=rs[1].data.data?.vehicleDataList?.[0];if(v?.fuel?.fuelConsumption!=null)fl=Math.round(v.fuel.fuelConsumption/10*10)/10;}
+        periodData[plate]={odo,fuel_l:fl};
+      }catch{}
+    }));
+    renderFleet();
+    const h=$('fleet-hint');if(h)h.innerHTML=getFleetHint()+` <span style="color:var(--amber)">⏳ ${Math.min(i+B,tids.length)}/${tids.length}</span>`;
+  }
+  renderFleet();updateFleetHint();
+}
+async function loadGsmData(fromTs,toTs){
+  // Логика заправок:
+  // Пикапы, Тягачи, Манипуляторы → транспортные карты (ручной ввод счетов)
+  // Бульдозеры, Экскаваторы, ГНБ, Тракторы, Траншеекопатели → ДУТ (fuel.refuelling ÷ 10)
+  // Расход для всех → fuel.fuelConsumption ÷ 10
+
+  const CARD_TYPES  = ['Пикап','Седельный тягач','Манипулятор КМУ'];
+  const DUT_TYPES   = ['Бульдозер','Экскаватор-погрузчик','Установка ГНБ','Трактор-траншеекопатель','Траншеекопатель'];
+
+  const tids=Object.keys(TID_MAP).map(Number);
+  const t2p={};Object.entries(TID_MAP).forEach(([t,p])=>{t2p[Number(t)]=p;});
+  gsmData={};const B=5;
+  $('gsm-hint').innerHTML='⏳ Загрузка данных Omnicomm...';
+
+  for(let i=0;i<tids.length;i+=B){
+    const chunk=tids.slice(i,i+B);
+    await Promise.all(chunk.map(async tid=>{
+      const plate=t2p[tid];if(!plate)return;
+      const v=REG.find(r=>r.plate===plate);if(!v)return;
+      const isCard=CARD_TYPES.includes(v.type);
+      const isDut =DUT_TYPES.includes(v.type);
+      if(!isCard&&!isDut)return;
+      try{
+        const base=`/ls/api/v1/reports/statistics?timeBegin=${fromTs}&timeEnd=${toTs}&vehicles=[${tid}]`;
+        const fR=await apiR('GET',base+'&dataGroups=[fuel]');
+        let c_l=null, r_l=null;
+        if(fR.code===200&&fR.data?.code===0){
+          const vd=fR.data.data?.vehicleDataList?.[0];
+          const fuel=vd?.fuel||{};
+          // Расход: fuelConsumption ÷ 10
+          if(fuel.fuelConsumption!=null) c_l=Math.round(fuel.fuelConsumption/10*10)/10;
+          // Заправка по ДУТ: refuelling ÷ 10
+          if(isDut&&fuel.refuelling!=null) r_l=Math.round(fuel.refuelling/10*10)/10;
+          // Заправка по картам: из счетов (gsmInvoices) — рассчитается отдельно
+          if(isCard) r_l=null; // карточные заправки показываем из счетов
+        }
+        const price=v.fuel==='АИ-92'?236:323;
+        gsmData[plate]={
+          c_l,
+          r_l,
+          c_tg:c_l?Math.round(c_l*price):null,
+          r_tg:r_l?Math.round(r_l*price):null,
+          fuel:v.fuel,
+          type:v.type,
+          source:isCard?'card':'dut',
+        };
+      }catch{}
+    }));
+    renderGsmTable();
+    $('gsm-hint').innerHTML=`⏳ Загрузка... ${Math.min(i+B,tids.length)}/${tids.length}`;
+  }
+
+  // Для карточных машин — заправка из счетов gsmInvoices за период
+  const{from,to}=getPD();
+  REG.filter(v=>CARD_TYPES.includes(v.type)).forEach(v=>{
+    const d=gsmData[v.plate]||{c_l:null,r_l:null,c_tg:null,r_tg:null,fuel:v.fuel,type:v.type,source:'card'};
+    // Суммируем литры из счетов по типу топлива
+    const inv=gsmInvoices.filter(g=>{
+      const gd=new Date(g.date);
+      return gd>=from&&gd<=to&&g.type===v.fuel;
+    });
+    if(inv.length>0){
+      const total_l=inv.reduce((s,g)=>s+g.liters,0);
+      const cnt=v.col==='light'?LC:9; // пикапы÷54, тягачи÷9
+      const perCnt= v.type==='Пикап'?LC: v.type==='Седельный тягач'?9:17;
+      d.r_l =Math.round(total_l/perCnt*10)/10;
+      d.r_tg=Math.round(d.r_l*(v.fuel==='АИ-92'?236:323));
+    }
+    gsmData[v.plate]=d;
+  });
+
+  renderGsmTable();
+  renderGsmMetrics();
+  $('gsm-hint').innerHTML=`✅ Загружено · ДУТ: тяжёлая техника · Транспортные карты: пикапы/тягачи/КМУ`;
+}
+
+// ── RENDER BUDGET ────────────────────────────
+function renderBudget(){
+  const exps=filtExp();
+  const fact=exps.reduce((s,e)=>s+e.amt,0);
+  // OPEX plan за выбранный период (кол-во месяцев × план/мес)
+  const pd=getPD();
+  const nMonths=pd.count;
+  const planPeriod=OPEX_MONTH*nMonths;
+  const pct=planPeriod>0?Math.round(fact/planPeriod*100):0;
+  const rem=planPeriod-fact;
+  const periodLabel=nMonths===1?`${ML[pd.fromM]} ${YEAR}`:`${ML[pd.fromM]}–${ML[pd.toM]} ${YEAR}`;
+  $('bud-metrics').innerHTML=`
+    <div class="mc mc-blue"><div class="lb"><i class="ti ti-coin"></i>OPEX план · ${periodLabel}</div><div class="vl">${fmtM(planPeriod)}</div><div class="sb">${fmtM(OPEX_MONTH)}/мес · ${nMonths} мес.</div></div>
+    <div class="mc mc-green"><div class="lb"><i class="ti ti-check"></i>Факт OPEX</div><div class="vl">${fmtM(fact)}</div><div class="sb">${pct}% от плана</div><div class="prog"><div class="prog-f" style="width:${Math.min(pct,100)}%;background:var(--green)"></div></div></div>
+    <div class="mc mc-${rem<0?'red':'teal'}"><div class="lb"><i class="ti ti-arrow-right"></i>Остаток</div><div class="vl">${fmtM(Math.abs(rem))}</div><div class="sb">${rem<0?'перерасход':'до конца'}</div></div>
+    <div class="mc mc-blue"><div class="lb"><i class="ti ti-settings"></i>Обслуживание/мес</div><div class="vl">${fmtM(OPEX_SVC)}</div><div class="sb">план</div></div>
+    <div class="mc mc-amber"><div class="lb"><i class="ti ti-chart-line"></i>Амортизация/мес</div><div class="vl">${fmtM(OPEX_AMORT)}</div><div class="sb">план</div></div>
+    <div class="mc mc-teal"><div class="lb"><i class="ti ti-map-pin"></i>GPS + Стоянка/мес</div><div class="vl">${fmtM(OPEX_GPS+OPEX_PARK)}</div><div class="sb">план</div></div>`;
+
+  // OPEX cats
+  const cf={};exps.forEach(e=>{
+    if(e.type==='ГСМ')cf['ГСМ']=(cf['ГСМ']||0)+e.amt;
+    else if(e.type.includes('обслуживание')||e.type.includes('ТО'))cf['Сервис/ТО']=(cf['Сервис/ТО']||0)+e.amt;
+    else cf['Прочее']=(cf['Прочее']||0)+e.amt;
+  });
+  $('bud-cats').innerHTML=OPEX_CATS.map(c=>{
+    const f=cf[c.name]||0,r=c.plan-f,p=f>0?Math.min(Math.round(f/c.plan*100),100):0;
+    const col=p>90?'var(--red)':p>60?'var(--amber)':'var(--green)';
+    return`<div class="cat-row">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:7px;height:7px;border-radius:2px;background:${c.col};flex-shrink:0"></span>${c.name}</span>
+      <span style="text-align:right;color:var(--t3)">${fmtM(c.plan)}</span>
+      <span style="text-align:right;color:${f>0?'var(--green)':'var(--t3)'}">${f>0?fmtM(f):'—'}</span>
+      <span style="text-align:right;color:var(--t3)">${fmtM(Math.abs(r))}</span>
+      <span style="text-align:right;color:${col};font-weight:600">${p>0?p+'%':'—'}</span>
+      <div class="cat-bar"><div class="cat-bar-f" style="width:${p}%;background:${col}"></div></div>
+    </div>`;}).join('');
+
+  $('bud-types').innerHTML=BUDGET.map(b=>`<tr>
+    <td>${b.type}</td><td class="num">${b.n}</td>
+    <td class="num">${fmtM(b.full)}</td>
+    <td class="num" style="color:var(--amber)">${b.gsm>0?fmtM(b.gsm):'—'}</td>
+    <td class="num" style="color:var(--blue)">${fmtM(b.svc)}</td>
+    <td class="num" style="color:var(--green)">${b.fot>0?fmtM(b.fot):'—'}</td>
+  </tr>`).join('');
+
+  const gl='rgba(255,255,255,.05)',tc='#484f58';
+  // Подсвечиваем выбранный период на графике
+  const pd2=getPD();
+  const planBg=OPEX_PLAN_M.map((_,i)=>
+    i>=pd2.fromM&&i<=pd2.toM?'rgba(56,139,253,.6)':'rgba(56,139,253,.15)');
+  if(charts.opex){charts.opex.destroy();charts.opex=null;}
+  charts.opex=new Chart($('opex-chart'),{type:'bar',data:{labels:ML,datasets:[
+    {label:'План OPEX',data:OPEX_PLAN_M,backgroundColor:planBg,borderColor:'#388bfd',borderWidth:1,borderRadius:3,borderSkipped:false},
+    {label:'Факт',data:OPEX_FACT_M.map(v=>v!=null?v:null),backgroundColor:'rgba(63,185,80,.8)',borderColor:'#3fb950',borderWidth:1,borderRadius:3,borderSkipped:false},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10},color:tc,padding:8,boxWidth:9}}},scales:{x:{grid:{display:false},ticks:{color:tc,font:{size:10}}},y:{grid:{color:gl},ticks:{color:tc,font:{size:10},callback:v=>v+' млн'}}}}});
+
+  if(charts.pie){charts.pie.destroy();charts.pie=null;}
+  charts.pie=new Chart($('pie-chart'),{type:'doughnut',data:{labels:OPEX_CATS.map(c=>c.name),datasets:[{data:OPEX_CATS.map(c=>Math.round(c.plan/1e6*10)/10),backgroundColor:OPEX_CATS.map(c=>c.col),borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},color:tc,padding:8,boxWidth:10}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed} млн тг`}}}}});
+}
+
+// ── RENDER EXPENSES ──────────────────────────
+function renderExp(){
+  const tf=$('ef-type')?.value||'',sf=($('ef-srch')?.value||'').toLowerCase();
+  const exps=filtExp().filter(e=>(!tf||e.type===tf)&&(!sf||(e.desc+e.contr+(e.plates||[]).join('')).toLowerCase().includes(sf))).sort((a,b)=>b.date.localeCompare(a.date));
+  const tot=exps.reduce((s,e)=>s+e.amt,0);
+  $('exp-hdr').textContent=`${exps.length} записей · Итого: ${fmtN(tot)} тг`;
+  $('exp-foot').textContent=`Итого: ${fmtN(tot)} тг`;
+  const HEAVY_SIZE=72;
+  const tb=t=>({'ГСМ':'b-amber','Техническое обслуживание':'b-blue','Сервисное обслуживание':'b-teal','Расходники/оборудование':'b-gray','Внеплановые':'b-red'})[t]||'b-gray';
+  $('exp-tbody').innerHTML=exps.map(e=>{
+    let perStr='—',plStr='';
+    if(e.plates?.length){const per=Math.round(e.amt/e.plates.length);perStr=fmtN(per)+' тг';plStr=e.plates.length<=4?e.plates.join(', '):e.plates.slice(0,3).join(', ')+` +${e.plates.length-3}`;}
+    else if(e.type==='ГСМ'){perStr='—';plStr='АИ-92: 54 пикапа / ДТ: 72 ед.';}
+    else{perStr=fmtN(Math.round(e.amt/HEAVY_SIZE))+' тг';plStr=`Тяжёлая колонна (${HEAVY_SIZE} ед.)`;}
+    return`<tr>
+      <td style="white-space:nowrap">${fd(e.date)}</td>
+      <td><span class="badge ${tb(e.type)}" style="font-size:9px">${e.type}</span></td>
+      <td style="max-width:160px;white-space:normal;font-size:11px">${e.desc}</td>
+      <td style="font-size:11px;color:var(--t2)">${e.contr}</td>
+      <td style="font-size:10px;color:var(--t3);max-width:150px;white-space:normal">${plStr}</td>
+      <td class="num">${fmtN(e.amt)} тг</td>
+      <td class="num" style="font-size:10px">${perStr}</td>
+      <td><button onclick="delExp('${e.id}')" style="background:none;border:none;cursor:pointer;color:var(--t3);font-size:13px;padding:2px"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--t3);padding:16px">Нет данных за период</td></tr>';
+}
+
+// ── RENDER GSM ───────────────────────────────
+function renderGsmMetrics(){
+  const{fromTs,toTs}=getPD();
+  const totalC_l=Object.values(gsmData).reduce((s,d)=>s+(d.c_l||0),0);
+  const ai_l=Object.values(gsmData).filter(d=>d.fuel==='АИ-92').reduce((s,d)=>s+(d.c_l||0),0);
+  const dt_l=Object.values(gsmData).filter(d=>d.fuel==='ДТ').reduce((s,d)=>s+(d.c_l||0),0);
+  const totalC_tg=Math.round(ai_l*236+dt_l*323);
+  // Заправки: карточные (пикапы/тягачи/КМУ) и ДУТ (тяжёлая техника)
+  const card_l=Object.values(gsmData).filter(d=>d.source==='card').reduce((s,d)=>s+(d.r_l||0),0);
+  const dut_l =Object.values(gsmData).filter(d=>d.source==='dut') .reduce((s,d)=>s+(d.r_l||0),0);
+  const card_tg=Math.round(card_l*236); // пикапы/тягачи = АИ-92+ДТ mix, упрощённо
+  const dut_tg =Math.round(dut_l*323);
+  const planGsm=GSM_PLAN;const pct=totalC_tg>0?Math.round(totalC_tg/planGsm*100):0;
+  $('gsm-metrics').innerHTML=`
+    <div class="mc mc-blue"><div class="lb"><i class="ti ti-coin"></i>ГСМ план/мес</div><div class="vl">${fmtM(planGsm)}</div><div class="sb">67.5 млн тг</div></div>
+    <div class="mc mc-green"><div class="lb"><i class="ti ti-check"></i>Факт расход</div><div class="vl">${fmtM(totalC_tg)}</div><div class="sb">${pct}% от плана</div><div class="prog"><div class="prog-f" style="width:${Math.min(pct,100)}%;background:var(--green)"></div></div></div>
+    <div class="mc mc-amber"><div class="lb"><i class="ti ti-droplet"></i>Расход всего, л</div><div class="vl">${Math.round(totalC_l)}</div><div class="sb">АИ-92: ${Math.round(ai_l)}л · ДТ: ${Math.round(dt_l)}л</div></div>
+    <div class="mc mc-teal"><div class="lb"><i class="ti ti-credit-card"></i>Заправка карты</div><div class="vl">${Math.round(card_l)}</div><div class="sb">л · пикапы/тягачи/КМУ</div></div>
+    <div class="mc mc-purple"><div class="lb"><i class="ti ti-antenna"></i>Заправка ДУТ</div><div class="vl">${Math.round(dut_l)}</div><div class="sb">л · бульдоз/экскав/ГНБ</div></div>`;
+
+  const gl='rgba(255,255,255,.05)',tc='#484f58';
+  if(charts.gsm){charts.gsm.destroy();charts.gsm=null;}
+  charts.gsm=new Chart($('gsm-chart'),{type:'bar',data:{labels:ML,datasets:[
+    {label:'План',data:GSM_PLAN_M,backgroundColor:'rgba(56,139,253,.2)',borderColor:'#388bfd',borderWidth:1,borderRadius:3,borderSkipped:false},
+    {label:'Факт',data:GSM_FACT_M.map(v=>v!=null?v:null),backgroundColor:'rgba(210,153,34,.8)',borderColor:'#d29922',borderWidth:1,borderRadius:3,borderSkipped:false},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10},color:tc,padding:8,boxWidth:9}}},scales:{x:{grid:{display:false},ticks:{color:tc,font:{size:10}}},y:{grid:{color:gl},ticks:{color:tc,font:{size:10},callback:v=>v+'млн'}}}}});
+
+  if(charts.gpie){charts.gpie.destroy();charts.gpie=null;}
+  charts.gpie=new Chart($('gsm-pie'),{type:'doughnut',data:{labels:['АИ-92','ДТ'],datasets:[{data:[Math.round(ai_l),Math.round(dt_l)],backgroundColor:['#388bfd','#d29922'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},color:tc,padding:10,boxWidth:10}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed} л`}}}}});
+}
+
+function renderGsmTable(){
+  const sf=($('gsm-srch')?.value||'').toLowerCase();
+  const ff=$('gsm-fuel')?.value||'';
+  gsmFiltered=REG.filter(v=>{
+    if(sf&&!v.plate.toLowerCase().includes(sf)&&!v.brand.toLowerCase().includes(sf))return false;
+    if(ff&&v.fuel!==ff)return false;
+    const d=gsmData[v.plate];
+    return d&&(d.c_l||d.r_l);
+  }).sort((a,b)=>(gsmData[b.plate]?.c_l||0)-(gsmData[a.plate]?.c_l||0));
+
+  const tot=gsmFiltered.length,pgs=Math.ceil(tot/PG)||1;
+  if(gsmPgIdx>=pgs)gsmPgIdx=0;
+  const sl=gsmFiltered.slice(gsmPgIdx*PG,(gsmPgIdx+1)*PG);
+  $('gp-pg').textContent=`стр. ${gsmPgIdx+1}/${pgs}`;
+  $('gp-total').textContent=`${tot} машин`;
+  $('gp-prev').disabled=gsmPgIdx===0;$('gp-next').disabled=gsmPgIdx>=pgs-1;
+
+  const maxL=Math.max(...gsmFiltered.map(v=>gsmData[v.plate]?.c_l||0),1);
+  $('gsm-tbody').innerHTML=sl.map(v=>{
+    const d=gsmData[v.plate]||{};
+    const pct=d.c_l?Math.round(d.c_l/maxL*100):0;
+    const fuelB=v.fuel==='АИ-92'?'<span class="badge b-blue">АИ-92</span>':'<span class="badge b-amber">ДТ</span>';
+    const srcB=d.source==='card'
+      ?'<span class="badge b-teal" style="font-size:9px">Транс. карта</span>'
+      :'<span class="badge b-purple" style="font-size:9px">ДУТ</span>';
+    const rLabel=d.source==='card'?'(карта)':'(ДУТ)';
+    return`<tr>
+      <td style="font-family:monospace;font-weight:700">${v.plate}</td>
+      <td style="font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis">${v.brand} ${v.model}</td>
+      <td>${fuelB}</td>
+      <td>${srcB}</td>
+      <td class="num">${d.c_l!=null?`${d.c_l}<div class="fl-bar"><div class="fl-fill" style="width:${pct}%;background:${v.fuel==='АИ-92'?'var(--blue)':'var(--amber)'}"></div></div>`:'—'}</td>
+      <td class="num">${d.c_tg!=null?fmtN(d.c_tg)+' тг':'—'}</td>
+      <td class="num">${d.r_l>0?`${d.r_l} <span style="font-size:9px;color:var(--t3)">${rLabel}</span>`:'—'}</td>
+      <td class="num">${d.r_tg>0?fmtN(d.r_tg)+' тг':'—'}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--t3);padding:16px">Нет данных — нажмите Обновить</td></tr>';
+
+  // GSM Invoices
+  $('gsm-inv').innerHTML=gsmInvoices.sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
+    const per=g.type==='ДТ'?Math.round(g.amt/HC):Math.round(g.amt/LC);
+    return`<tr>
+      <td>${fd(g.date)}</td><td>${g.bill}</td><td style="font-size:11px">${g.supp}</td>
+      <td>${g.type==='ДТ'?'<span class="badge b-amber">ДТ</span>':'<span class="badge b-blue">АИ-92</span>'}</td>
+      <td class="num">${fmtN(g.liters)}</td><td class="num">${g.ppl} тг</td>
+      <td class="num">${fmtN(g.amt)} тг</td><td class="num">${fmtN(per)} тг</td>
+      <td><button onclick="delGsm('${g.id}')" style="background:none;border:none;cursor:pointer;color:var(--t3);font-size:13px;padding:2px"><i class="ti ti-trash"></i></button></td>
+    </tr>`;}).join('');
+}
+function gsmPg(d){const tot=gsmFiltered.length,pgs=Math.ceil(tot/PG)||1;gsmPgIdx=Math.max(0,Math.min(pgs-1,gsmPgIdx+d));renderGsmTable();}
+
+// ── RENDER FLEET ─────────────────────────────
+function getFleetHint(){return{today:'📍 Сегодня — остаток бака + одометр CAN',week:'📅 Неделя — расход ГСМ + одометр CAN',month:'📅 Месяц — расход ГСМ + одометр CAN',custom:'📅 Период — расход ГСМ + одометр CAN'}[fleetPeriod]||'';}
+function updateFleetHint(){
+  const h=$('fleet-hint');if(!h)return;
+  h.innerHTML=getFleetHint();
+  const c1=$('th-c1'),c2=$('th-c2');
+  if(fleetPeriod==='today'){if(c1)c1.textContent='Остаток бака';if(c2)c2.textContent='Одометр CAN, км';}
+  else{if(c1)c1.textContent='Расход ГСМ, л';if(c2)c2.textContent='Одометр CAN, км';}
+}
+function renderFleet(){
+  const sr=($('fl-srch')?.value||'').toLowerCase();
+  const tf=$('fl-type')?.value||'',cf=$('fl-conn')?.value||'',ff=$('fl-fuel')?.value||'';
+  flFiltered=REG.filter(v=>{
+    if(sr&&!v.plate.toLowerCase().includes(sr)&&!v.brand.toLowerCase().includes(sr)&&!v.type.toLowerCase().includes(sr))return false;
+    if(tf&&v.type!==tf)return false;if(ff&&v.fuel!==ff)return false;
+    if(cf&&getCS(v)!==cf)return false;return true;
+  });
+  const tot=flFiltered.length,pgs=Math.ceil(tot/PG)||1;
+  if(flPgIdx>=pgs)flPgIdx=0;
+  const sl=flFiltered.slice(flPgIdx*PG,(flPgIdx+1)*PG);
+  $('fl-pg').textContent=`стр. ${flPgIdx+1}/${pgs}`;$('fl-total').textContent=`${tot} ТС`;
+  $('fl-prev').disabled=flPgIdx===0;$('fl-next').disabled=flPgIdx>=pgs-1;
+
+  const online=REG.filter(v=>getCS(v)==='online').length;
+  const offline=REG.length-online;
+  const moving=REG.filter(v=>getMS(v)==='moving').length;
+  const idle=REG.filter(v=>getMS(v)==='idle').length;
+  $('fleet-metrics').innerHTML=`
+    <div class="mc mc-green"><div class="lb"><i class="ti ti-list-numbers"></i>Всего ТС</div><div class="vl">${REG.length}</div><div class="sb">в реестре</div></div>
+    <div class="mc mc-green"><div class="lb"><span class="sdot s-ok" style="margin-right:3px"></span>В сети</div><div class="vl">${online||'—'}</div><div class="sb">сигнал 0–48ч</div></div>
+    <div class="mc mc-red"><div class="lb"><span class="sdot s-err" style="margin-right:3px"></span>Не в сети</div><div class="vl">${offline||'—'}</div><div class="sb">&gt;48ч без сигнала</div></div>
+    <div class="mc mc-blue"><div class="lb"><i class="ti ti-navigation"></i>В движении</div><div class="vl">${moving||'—'}</div><div class="sb">сейчас</div></div>
+    <div class="mc mc-amber"><div class="lb"><i class="ti ti-engine"></i>Холостой ход</div><div class="vl">${idle||'—'}</div><div class="sb">двиг. вкл</div></div>`;
+
+  if(Object.keys(gpsMap).length>0)$('fleet-live').style.display='inline-flex';
+
+  $('fleet-tbody').innerHTML=sl.map(v=>{
+    const g=gpsMap[v.plate],pd=periodData[v.plate];
+    const cs=getCS(v),ms=getMS(v);
+    const spd=g?.speed!=null?Math.round(g.speed)+' км/ч':'—';
+    const f=g?Math.round((g.fuel1||0)+(g.fuel2||0)):null;
+    const fStr=f!=null&&f>0?f+' л':'—';
+    const fPct=f&&f>0?Math.min(100,Math.round(f/(v.col==='light'?70:500)*100)):0;
+    const fCol=fPct<20?'var(--red)':fPct<40?'var(--amber)':'var(--green)';
+    const odo=pd?.odo!=null?pd.odo+' км':'—';
+    let col1='—';
+    if(fleetPeriod==='today'){col1=fStr+(fPct>0?`<div class="fl-bar"><div class="fl-fill" style="width:${fPct}%;background:${fCol}"></div></div>`:'');}
+    else{col1=pd?.fuel_l!=null?pd.fuel_l+' л':'—';}
+    const sig=g?.eventDate?fmtAgo(g.eventDate):'—';
+    return`<tr style="${cs==='offline'?'opacity:.55':''}">
+      <td style="color:var(--t3)">${v.n}</td>
+      <td style="font-family:monospace;font-weight:700">${v.plate}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis">${v.brand} ${v.model}</td>
+      <td style="font-size:10px;color:var(--t2);max-width:90px;overflow:hidden;text-overflow:ellipsis">${v.type}</td>
+      <td>${v.fuel==='АИ-92'?'<span class="badge b-blue">АИ-92</span>':'<span class="badge b-amber">ДТ</span>'}</td>
+      <td>${cBadge(cs)}</td>
+      <td>${mBadge(ms)}</td>
+      <td class="num">${cs==='online'?spd:'—'}</td>
+      <td class="num">${col1}</td>
+      <td class="num">${odo}</td>
+      <td class="sm">${sig}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="11" style="text-align:center;color:var(--t3);padding:16px">Нет данных</td></tr>';
+}
+function flPg(d){const tot=flFiltered.length,pgs=Math.ceil(tot/PG)||1;flPgIdx=Math.max(0,Math.min(pgs-1,flPgIdx+d));renderFleet();}
+async function refreshFleet(){
+  if(!jwt)return;
+  updateFleetHint();
+  await loadGPS();
+  const{fromTs,toTs}=getFD();
+  periodData={};
+  await loadFleetStats(fromTs,toTs);
+}
+
+// ── NAV & PERIOD ─────────────────────────────
+function goPage(name){
+  ['budget','expenses','gsm','fleet'].forEach(p=>{const el=$('page-'+p);if(el)el.style.display=p===name?'':'none';});
+  document.querySelectorAll('.ntab').forEach((el,i)=>el.classList.toggle('active',['budget','expenses','gsm','fleet'][i]===name));
+  // Show correct period bar
+  const budBar=$('pbar-budget'),genBar=$('pbar-general');
+  if(budBar)budBar.style.display=name==='budget'?'flex':'none';
+  if(genBar)genBar.style.display=(name==='expenses'||name==='gsm')?'flex':'none';
+  if(name==='budget')renderBudget();
+  if(name==='expenses'){updateGenPbarInfo();renderExp();}
+  if(name==='gsm'){
+    updateGenPbarInfo();
+    renderGsmMetrics();
+    if(Object.keys(gsmData).length===0){const{fromTs,toTs}=getGenPD();loadGsmData(fromTs,toTs);}
+    else renderGsmTable();
+  }
+  if(name==='fleet'){updateFleetHint();refreshFleet();}
+}
+function refresh(){
+  const pg=['budget','expenses','gsm','fleet'].find(p=>$('page-'+p)?.style.display!=='none')||'budget';
+  goPage(pg);
+}
+function setPeriod(p,btn){
+  const now=new Date();const m=now.getMonth();
+  document.querySelectorAll('#period-bar .pbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  $('pdr').className='dr'+(p==='custom'?' show':'');
+
+  if(p==='month')      {periodFromMonth=m;periodToMonth=m;}
+  else if(p==='q1')    {periodFromMonth=0;periodToMonth=2;}
+  else if(p==='q2')    {periodFromMonth=3;periodToMonth=5;}
+  else if(p==='q3')    {periodFromMonth=6;periodToMonth=8;}
+  else if(p==='q4')    {periodFromMonth=9;periodToMonth=11;}
+  else if(p==='year')  {periodFromMonth=0;periodToMonth=11;}
+  else if(p==='custom'){
+    // sync selects to current values
+    $('pdr-m-from').value=periodFromMonth;
+    $('pdr-m-to').value=periodToMonth;
+    return; // wait for applyMonthRange
+  }
+  updatePbarInfo();
+  refresh();
+}
+function applyMonthRange(){
+  periodFromMonth=parseInt($('pdr-m-from').value)||0;
+  periodToMonth  =parseInt($('pdr-m-to').value)||0;
+  if(periodToMonth<periodFromMonth) periodToMonth=periodFromMonth;
+  updatePbarInfo();
+  refresh();
+}
+function updatePbarInfo(){
+  const names=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+  const n=periodToMonth-periodFromMonth+1;
+  const info=periodFromMonth===periodToMonth
+    ? `${names[periodFromMonth]} ${YEAR}`
+    : `${names[periodFromMonth]}–${names[periodToMonth]} ${YEAR} (${n} мес.)`;
+  const el=$('pbar-info');if(el)el.textContent=info;
+}
+function setFleetP(p,btn){fleetPeriod=p;document.querySelectorAll('#page-fleet .pbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');$('fleet-dr').className='dr'+(p==='custom'?' show':'');refreshFleet();}
+function applyFleetPeriod(){refreshFleet();}
+
+
+// ── PIN & CRUD ───────────────────────────────
+function askPin(action){pinAction=action;$('pin-err').style.display='none';$('pin-inp').value='';$('pin-modal').classList.add('open');setTimeout(()=>$('pin-inp').focus(),100);}
+function checkPin(){
+  if($('pin-inp').value===PIN){
+    $('pin-modal').classList.remove('open');
+    if(pinAction==='add'){$('f-date').value=new Date().toISOString().substring(0,10);$('exp-modal').classList.add('open');}
+    if(pinAction==='gsm'){$('gi-date').value=new Date().toISOString().substring(0,10);$('gsm-modal').classList.add('open');}
+  }else{$('pin-err').style.display='block';$('pin-inp').value='';}
+}
+function saveExp(){
+  const date=$('f-date').value,amt=parseFloat($('f-amt').value)||0;
+  if(!date||!amt){alert('Заполните дату и сумму');return;}
+  const rawPl=$('f-plates').value.trim();
+  expenses.push({id:'e'+Date.now(),date,type:$('f-type').value,contr:$('f-contr').value.trim(),amt,desc:$('f-desc').value.trim(),plates:rawPl?rawPl.split(/[,\n]+/).map(p=>p.trim()).filter(Boolean):[]});
+  $('exp-modal').classList.remove('open');
+  ['f-date','f-amt','f-contr','f-desc','f-plates'].forEach(id=>$(id).value='');
+  renderExp();renderBudget();
+}
+function delExp(id){if(!confirm('Удалить?'))return;expenses=expenses.filter(e=>e.id!==id);renderExp();renderBudget();}
+function calcG(){const l=parseFloat($('gi-liters').value)||0,p=parseFloat($('gi-ppl').value)||0;$('gi-amt').value=Math.round(l*p)||'';}
+function saveGsm(){
+  const date=$('gi-date').value,l=parseFloat($('gi-liters').value)||0,p=parseFloat($('gi-ppl').value)||0;
+  if(!date||!l||!p){alert('Заполните дату, литры и цену');return;}
+  gsmInvoices.push({id:'g'+Date.now(),date,bill:$('gi-bill').value,supp:$('gi-supp').value,type:$('gi-type').value,liters:l,ppl:p,amt:Math.round(l*p)});
+  $('gsm-modal').classList.remove('open');
+  ['gi-date','gi-bill','gi-supp','gi-liters','gi-ppl','gi-amt'].forEach(id=>$(id).value='');
+  renderGsmTable();
+}
+function delGsm(id){if(!confirm('Удалить?'))return;gsmInvoices=gsmInvoices.filter(g=>g.id!==id);renderGsmTable();}
+
+// ── LOAD ALL ─────────────────────────────────
+async function loadAll(){
+  $('ov').style.display='flex';
+  try{
+    if(!jwt){const ok=await doAuth();if(!ok){setConn(false,'Ошибка авторизации');}}
+    if(jwt){
+      await loadGPS();
+      const matched=Object.keys(gpsMap).length;
+      setConn(matched>0,matched>0?`Omnicomm · ${matched} машин`:'GPS: нет данных');
+    }
+    renderBudget();renderExp();
+    $('lupd').textContent='Обн: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){console.error(e);setConn(false,'Ошибка');}
+  finally{$('ov').style.display='none';}
+}
+// Init
+(()=>{
+  const m=new Date().getMonth();
+  periodFromMonth=m; periodToMonth=m;
+  updatePbarInfo();
+  // Show only budget pbar initially
+  const b=$('pbar-budget'),g=$('pbar-general');
+  if(b)b.style.display='flex';
+  if(g)g.style.display='none';
+  // Init general pbar month button active
+  const gm=$('gp-month');if(gm)gm.classList.add('active');
+})();
+loadAll();
+setInterval(()=>{if(jwt)loadGPS().then(()=>renderFleet());},5*60*1000);
+</script>
+</body>
+</html>
